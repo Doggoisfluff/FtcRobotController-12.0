@@ -6,16 +6,21 @@ import com.qualcomm.robotcore.hardware.HardwareMap;
 import org.firstinspires.ftc.robotcore.external.Telemetry;
 
 public class hardwareHandler {
-    private DcMotor frw, flw, brw, blw;
+    public DcMotor frw, flw, brw, blw;
     private DcMotor intake;
 
     private Telemetry telemetry;
 
-    public void init(HardwareMap hardwareMap){
+    public hardwareHandler(HardwareMap hardwareMap, Telemetry telemetry){
         flw = hardwareMap.get(DcMotor.class, "flw");
         frw = hardwareMap.get(DcMotor.class, "frw");
         blw = hardwareMap.get(DcMotor.class, "blw");
         brw = hardwareMap.get(DcMotor.class, "brw");
+
+        flw.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
+        frw.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
+        blw.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
+        brw.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
 
         flw.setDirection(DcMotor.Direction.REVERSE);
         blw.setDirection(DcMotor.Direction.REVERSE);
