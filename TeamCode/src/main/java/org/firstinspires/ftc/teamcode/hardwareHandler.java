@@ -8,6 +8,7 @@ import org.firstinspires.ftc.robotcore.external.Telemetry;
 public class hardwareHandler {
     public DcMotor frw, flw, brw, blw; // Forward right wheel, Forward left wheel, Back right wheel, Back left wheel
     private DcMotor intake;
+    private DcMotor intake2;
 
     private Telemetry telemetry;
 
@@ -18,6 +19,7 @@ public class hardwareHandler {
         brw = hardwareMap.get(DcMotor.class, "brw");
 
         intake = hardwareMap.get(DcMotor.class, "intake");
+        intake = hardwareMap.get(DcMotor.class, "intake2");
 
         flw.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER); //resets encoder on start
         frw.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
@@ -64,5 +66,8 @@ public class hardwareHandler {
     }
     public void intakesys(double in){
         intake.setPower(in); //when intake is set in auto/teleop, give the value to the intake
+    }
+    public void intake2sys(double in2){
+        intake2.setPower(in2);
     }
 }
