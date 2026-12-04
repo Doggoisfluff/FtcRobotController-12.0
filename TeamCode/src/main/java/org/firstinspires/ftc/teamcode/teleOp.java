@@ -6,10 +6,15 @@ import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 @TeleOp(name = "ThomasTeleOp", group = "GassyMasters")
 public class teleOp extends OpMode {
 
+    public boolean prevGamepadB = false;
     public boolean prevGamepadA = false;
+    public boolean prevGamePadX = false;
+    public boolean prevGamepadY = false;
+
     public boolean intakeToggle = false;
     public boolean intake2Toggle = false;
-    public boolean prevGamepadB = false;
+    public boolean fire1Toggle = false;
+    public boolean reverseAll = false;
 
     private hardwareHandler HardwareHandler;
 
@@ -27,9 +32,25 @@ public class teleOp extends OpMode {
         if (gamepad1.a && !prevGamepadA) {
             intakeToggle = !intakeToggle;
         }
+        if (gamepad1.x && !prevGamePadX) {
+            fire1Toggle = !fire1Toggle;
+        }
+        if (gamepad1.y && !prevGamepadY) {
+            reverseAll = !reverseAll;
+        }
 
         prevGamepadA = gamepad1.a;
         prevGamepadB = gamepad1.b;
+        prevGamePadX = gamepad1.x;
+        prevGamepadY = gamepad1.y;
+
+        if (reverseAll) {
+            HardwareHandler.intakesys(-1.0);
+            HardwareHandler.intake2sys(-1.0);
+        } else {
+            HardwareHandler.intakesys(0);
+            HardwareHandler.intake2sys(0);
+        }
 
         if (intakeToggle) {
             HardwareHandler.intakesys(1.0);
@@ -41,6 +62,12 @@ public class teleOp extends OpMode {
             HardwareHandler.intake2sys(1.0);
         } else {
             HardwareHandler.intake2sys(0);
+        }
+
+        if (fire1Toggle) {
+            HardwareHandler.firesys(1.0);
+        } else {
+            HardwareHandler.firesys(0);
         }
 
         double f = -gamepad1.left_stick_y;

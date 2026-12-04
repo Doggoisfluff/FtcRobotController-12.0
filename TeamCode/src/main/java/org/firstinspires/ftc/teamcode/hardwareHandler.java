@@ -9,6 +9,7 @@ public class hardwareHandler {
     public DcMotor frw, flw, brw, blw; // Forward right, Forward left, Back right, Back left
     private DcMotor intake;
     private DcMotor intake2;
+    private DcMotor fire1;
 
     private Telemetry telemetry;
 
@@ -22,6 +23,8 @@ public class hardwareHandler {
 
         intake = hardwareMap.get(DcMotor.class, "intake");
         intake2 = hardwareMap.get(DcMotor.class, "intake2");
+
+        fire1 = hardwareMap.get(DcMotor.class, "fire1");
 
         flw.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
         frw.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
@@ -67,11 +70,13 @@ public class hardwareHandler {
         }
     }
 
+    public void firesys(double fireForce){fire1.setPower(fireForce);}
+
     public void intakesys(double in) {
-        intake.setPower(in);
+        intake.setPower(-in);
     }
 
     public void intake2sys(double in2) {
-        intake2.setPower(in2);
+        intake2.setPower(-in2);
     }
 }
