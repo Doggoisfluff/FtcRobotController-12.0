@@ -19,10 +19,9 @@ public class BioBuzzAuto extends LinearOpMode {
         robot = new hardwareHandler(hardwareMap, telemetry);
         odo = hardwareMap.get(GoBildaPinpointDriver.class, "pinpoint");
 
-        // TODO (MANUAL): Measure forward pod's offset left of center and strafe pod's offset ahead of center
+        // MEASURE: forward pod's offset left of center, strafe pod's offset ahead of center
         odo.setOffsets(0.0, 0.0, DistanceUnit.INCH);
         odo.setEncoderResolution(GoBildaPinpointDriver.GoBildaOdometryPods.goBILDA_4_BAR_POD);
-        // TODO (MANUAL): Verify FORWARD vs REVERSED by pushing the robot and checking telemetry
         odo.setEncoderDirections(GoBildaPinpointDriver.EncoderDirection.FORWARD,
                                  GoBildaPinpointDriver.EncoderDirection.FORWARD);
 
@@ -33,14 +32,12 @@ public class BioBuzzAuto extends LinearOpMode {
 
         waitForStart();
 
-        // THE ROUTE (replace placeholder coordinates with real field measurements)
+        // THE ROUTE (placeholder coordinates)
         goTo(-24, -36, -90);        // drive to the pickup spot
-        robot.intakesys(1.0);       // intake on (uncomment intake2sys below if needed)
-        // robot.intake2sys(1.0);
+        robot.intakesys(1.0);       // intake on (stays on until set to 0)
         goTo(-24, -48, -90);        // drive forward while intaking
         sleep(500);
         robot.intakesys(0);         // intake off
-        // robot.intake2sys(0);
         goTo(-36, -12, 45);         // drive somewhere else
     }
 
