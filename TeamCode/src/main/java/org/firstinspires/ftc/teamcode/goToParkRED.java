@@ -32,17 +32,20 @@ public class goToParkRED extends LinearOpMode {
 
         waitForStart();
 
-        // THE ROUTE (placeholder coordinates)
-        goTo(-24, -36, -90);        // drive to the pickup spot
-        robot.intakesys(1.0);       // intake on (stays on until set to 0)
-        goTo(-24, -48, -90);        // drive forward while intaking
-        sleep(500);
-        robot.intakesys(0);         // intake off
-        goTo(-36, -12, 45);         // drive somewhere else
+        try {
+            if (!goTo(-24, -36, -90) || !opModeIsActive()) return;
+            robot.intakesys(1.0);
+            if (!goTo(-24, -48, -90) || !opModeIsActive()) return;
+            sleep(500);
+            robot.intakesys(0);
+            goTo(-36, -12, 45);
+        } finally {
+            robot.stopAll();
+        }
     }
 
     /** Drives to a field position. Gives up after 4 seconds. */
-    private void goTo(double targetX, double targetY, double targetDeg) {
+    private boolean goTo(double targetX, double targetY, double targetDeg) {
         ElapsedTime timer = new ElapsedTime();
 
         while (opModeIsActive() && timer.seconds() < 4) {
@@ -54,7 +57,11 @@ public class goToParkRED extends LinearOpMode {
             double turn = Math.toRadians(targetDeg) - h;
             turn = Math.atan2(Math.sin(turn), Math.cos(turn));   // take the short way around
 
-            if (Math.hypot(dx, dy) < 1 && Math.abs(turn) < Math.toRadians(3)) break;
+            if (!Double.isFinite(dx) || !Double.isFinite(dy) || !Double.isFinite(turn)) break;
+            if (Math.hypot(dx, dy) < 1 && Math.abs(turn) < Math.toRadians(3)) {
+                robot.drive(0, 0, 0);
+                return true;
+            }
 
             // convert field directions into robot directions
             double forward = dx * Math.cos(h) + dy * Math.sin(h);
@@ -69,6 +76,7 @@ public class goToParkRED extends LinearOpMode {
             telemetry.update();
         }
         robot.drive(0, 0, 0);
+        return false;
     }
 
     private double limit(double power) {

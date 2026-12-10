@@ -19,13 +19,26 @@ public class teleOp extends OpMode {
     private ShotPhase shotPhase = ShotPhase.IDLE;
     public boolean reverseAll = false;
 
-    public double Force = 0.2;
+    private static final double MAX_TRANSLATION = 0.8;
+    private static final double RAMP_PER_SECOND = 0.75;
+    private final ElapsedTime translationTimer = new ElapsedTime();
+    private boolean translating;
 
     private hardwareHandler HardwareHandler;
 
     @Override
     public void init() {
         HardwareHandler = new hardwareHandler(hardwareMap, telemetry);
+    }
+
+    @Override
+    public void start() {
+        prevGamepadA = gamepad1.a;
+        prevGamepadB = gamepad1.b;
+        prevGamePadX = gamepad1.x;
+        prevGamepadY = gamepad1.y;
+        intakeToggle = intake2Toggle = reverseAll = translating = false;
+        shotPhase = ShotPhase.IDLE;
     }
 
     @Override
@@ -64,15 +77,13 @@ public class teleOp extends OpMode {
         boolean feed = shotPhase == ShotPhase.LOADING || (shotPhase == ShotPhase.IDLE && intake2Toggle);
         HardwareHandler.intake2sys(reverseAll ? -1.0 : (feed ? 1.0 : 0.0));
 
-        double f = -gamepad1.left_stick_y * Force;
-        double s = gamepad1.left_stick_x * Force;
+        boolean moving = gamepad1.left_stick_x != 0 || gamepad1.left_stick_y != 0;
+        if (moving && !translating) translationTimer.reset();
+        translating = moving;
+        double scale = Math.min(MAX_TRANSLATION, translationTimer.seconds() * RAMP_PER_SECOND);
+        double f = -gamepad1.left_stick_y * scale;
+        double s = gamepad1.left_stick_x * scale;
         double r = gamepad1.right_stick_x * (0.5 / 0.65);
-
-        if (gamepad1.left_stick_x == 0 && gamepad1.left_stick_y == 0) {
-            Force = 0;
-        } else {
-            Force = Math.min(0.8, Force + 0.015);
-        }
 
         HardwareHandler.drive(f, s, r);
     }
