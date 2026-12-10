@@ -3,7 +3,7 @@ package org.firstinspires.ftc.teamcode;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 
-@TeleOp(name = "ThomasTeleOp", group = "GassyMasters")
+@TeleOp(name = "ThomasTeleOp", group = "playerControlled")
 public class teleOp extends OpMode {
 
     public boolean prevGamepadB = false;
@@ -15,6 +15,9 @@ public class teleOp extends OpMode {
     public boolean intake2Toggle = false;
     public boolean fire1Toggle = false;
     public boolean reverseAll = false;
+    public boolean slowStart = true;
+
+    public double Force = 0.2;
 
     private hardwareHandler HardwareHandler;
 
@@ -70,9 +73,24 @@ public class teleOp extends OpMode {
             HardwareHandler.firesys(0);
         }
 
-        double f = -gamepad1.left_stick_y;
-        double s = gamepad1.left_stick_x;
+        double f = -gamepad1.left_stick_y * Force;
+        double s = gamepad1.left_stick_x * Force;
         double r = gamepad1.right_stick_x * (0.5 / 0.65);
+
+        if (slowStart)
+        {
+            Force += 0.015;
+            if (Force == 0.8)
+            {
+                slowStart = false;
+            }
+        }
+        if (gamepad1.left_stick_x == 0 && gamepad1.left_stick_y ==0)
+        {
+            slowStart = true;
+            Force = 0;
+        }
+
         HardwareHandler.drive(f, s, r);
     }
 }
