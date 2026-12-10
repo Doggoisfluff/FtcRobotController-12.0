@@ -2,6 +2,7 @@ package org.firstinspires.ftc.teamcode;
 
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
+import com.qualcomm.robotcore.util.ElapsedTime;
 
 @TeleOp(name = "ThomasTeleOp", group = "playerControlled")
 public class teleOp extends OpMode {
@@ -13,9 +14,9 @@ public class teleOp extends OpMode {
 
     public boolean intakeToggle = false;
     public boolean intake2Toggle = false;
-    public boolean fire1Toggle = false;
+    private final ElapsedTime pulseTimer = new ElapsedTime();
+    private boolean pulsing;
     public boolean reverseAll = false;
-    public boolean slowStart = true;
 
     public double Force = 0.2;
 
@@ -35,8 +36,13 @@ public class teleOp extends OpMode {
         if (gamepad1.a && !prevGamepadA) {
             intakeToggle = !intakeToggle;
         }
-        if (gamepad1.x && !prevGamePadX) {
-            fire1Toggle = !fire1Toggle;
+        if (pulsing && pulseTimer.milliseconds() >= hardwareHandler.FIRE_PULSE_MS) {
+            pulsing = false;
+        }
+        boolean firePressed = gamepad1.x;
+        if (firePressed && !prevGamePadX && !pulsing) {
+            pulseTimer.reset();
+            pulsing = true;
         }
         if (gamepad1.y && !prevGamepadY) {
             reverseAll = !reverseAll;
@@ -44,53 +50,28 @@ public class teleOp extends OpMode {
 
         prevGamepadA = gamepad1.a;
         prevGamepadB = gamepad1.b;
-        prevGamePadX = gamepad1.x;
+        prevGamePadX = firePressed;
         prevGamepadY = gamepad1.y;
 
-        if (reverseAll) {
-            HardwareHandler.intakesys(-1.0);
-            HardwareHandler.intake2sys(-1.0);
-        } else {
-            HardwareHandler.intakesys(0);
-            HardwareHandler.intake2sys(0);
-        }
-
-        if (intakeToggle) {
-            HardwareHandler.intakesys(1.0);
-        } else {
-            HardwareHandler.intakesys(0);
-        }
-
-        if (intake2Toggle) {
-            HardwareHandler.intake2sys(1.0);
-        } else {
-            HardwareHandler.intake2sys(0);
-        }
-
-        if (fire1Toggle) {
-            HardwareHandler.firesys(1.0);
-        } else {
-            HardwareHandler.firesys(0);
-        }
+        HardwareHandler.intakesys(reverseAll ? -1.0 : (intakeToggle ? 1.0 : 0.0));
+        HardwareHandler.intake2sys(reverseAll ? -1.0 : (intake2Toggle ? 1.0 : 0.0));
+        HardwareHandler.firesys(pulsing ? 1.0 : 0.0);
 
         double f = -gamepad1.left_stick_y * Force;
         double s = gamepad1.left_stick_x * Force;
         double r = gamepad1.right_stick_x * (0.5 / 0.65);
 
-        if (slowStart)
-        {
-            Force += 0.015;
-            if (Force == 0.8)
-            {
-                slowStart = false;
-            }
-        }
-        if (gamepad1.left_stick_x == 0 && gamepad1.left_stick_y ==0)
-        {
-            slowStart = true;
+        if (gamepad1.left_stick_x == 0 && gamepad1.left_stick_y == 0) {
             Force = 0;
+        } else {
+            Force = Math.min(0.8, Force + 0.015);
         }
 
         HardwareHandler.drive(f, s, r);
+    }
+
+    @Override
+    public void stop() {
+        HardwareHandler.stopAll();
     }
 }

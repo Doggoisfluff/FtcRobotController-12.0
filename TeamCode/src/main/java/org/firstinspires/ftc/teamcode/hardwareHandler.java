@@ -6,6 +6,8 @@ import com.qualcomm.robotcore.hardware.HardwareMap;
 import org.firstinspires.ftc.robotcore.external.Telemetry;
 
 public class hardwareHandler {
+    static final int FIRE_PULSE_MS = 200;
+
     public DcMotor frw, flw, brw, blw; // Forward right, Forward left, Back right, Back left
     private DcMotor intake;
     private DcMotor intake2;
@@ -78,5 +80,12 @@ public class hardwareHandler {
 
     public void intake2sys(double in2) {
         intake2.setPower(-in2);
+    }
+
+    public void stopAll() {
+        drive(0, 0, 0);
+        intakesys(0);
+        intake2sys(0);
+        firesys(0);
     }
 }

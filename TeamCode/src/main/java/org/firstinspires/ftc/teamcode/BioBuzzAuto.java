@@ -11,6 +11,16 @@ import org.firstinspires.ftc.robotcore.external.navigation.Pose2D;
 
 @Autonomous(name = "BioBuzzAuto", group = "GassyMasters")
 public class BioBuzzAuto extends LinearOpMode {
+    // Provisional robot-center coordinates in Pinpoint inches. Tune on the field.
+    private static final double FIRST_LANE_X = -24;
+    private static final double LANE_STEP_X = -8;
+    private static final int LANE_COUNT = 3;
+    private static final double NEAR_Y = -36;
+    private static final double FAR_Y = -48;
+    private static final double SCORE_X = -36;
+    private static final double SCORE_Y = -12;
+    private static final double SCORE_HEADING_DEG = 45;
+
     private hardwareHandler robot;
     private GoBildaPinpointDriver odo;
 
@@ -32,17 +42,32 @@ public class BioBuzzAuto extends LinearOpMode {
 
         waitForStart();
 
-        // THE ROUTE (placeholder coordinates)
-        goTo(-24, -36, -90);        // drive to the pickup spot
-        robot.intakesys(1.0);       // intake on (stays on until set to 0)
-        goTo(-24, -48, -90);        // drive forward while intaking
-        sleep(500);
-        robot.intakesys(0);         // intake off
-        goTo(-36, -12, 45);         // drive somewhere else
+        try {
+            if (!opModeIsActive() || !collectGrid()) return;
+            robot.intakesys(0);
+            if (goTo(SCORE_X, SCORE_Y, SCORE_HEADING_DEG) && opModeIsActive()) {
+                robot.firesys(1.0);
+                sleep(hardwareHandler.FIRE_PULSE_MS);
+            }
+        } finally {
+            robot.stopAll();
+        }
+    }
+
+    private boolean collectGrid() {
+        for (int lane = 0; lane < LANE_COUNT; lane++) {
+            double x = FIRST_LANE_X + lane * LANE_STEP_X;
+            boolean towardFar = lane % 2 == 0;
+            double heading = towardFar ? -90 : 90;
+            if (!goTo(x, towardFar ? NEAR_Y : FAR_Y, heading)) return false;
+            robot.intakesys(1.0);
+            if (!goTo(x, towardFar ? FAR_Y : NEAR_Y, heading)) return false;
+        }
+        return true;
     }
 
     /** Drives to a field position. Gives up after 4 seconds. */
-    private void goTo(double targetX, double targetY, double targetDeg) {
+    private boolean goTo(double targetX, double targetY, double targetDeg) {
         ElapsedTime timer = new ElapsedTime();
 
         while (opModeIsActive() && timer.seconds() < 4) {
@@ -54,7 +79,12 @@ public class BioBuzzAuto extends LinearOpMode {
             double turn = Math.toRadians(targetDeg) - h;
             turn = Math.atan2(Math.sin(turn), Math.cos(turn));   // take the short way around
 
-            if (Math.hypot(dx, dy) < 1 && Math.abs(turn) < Math.toRadians(3)) break;
+            if (Double.isNaN(dx) || Double.isInfinite(dx)
+                    || Double.isNaN(dy) || Double.isInfinite(dy) || Double.isNaN(turn)) break;
+            if (Math.hypot(dx, dy) < 1 && Math.abs(turn) < Math.toRadians(3)) {
+                robot.drive(0, 0, 0);
+                return true;
+            }
 
             // convert field directions into robot directions
             double forward = dx * Math.cos(h) + dy * Math.sin(h);
@@ -69,6 +99,9 @@ public class BioBuzzAuto extends LinearOpMode {
             telemetry.update();
         }
         robot.drive(0, 0, 0);
+        telemetry.addData("Route stopped before waypoint", "(%.1f, %.1f, %.0f deg)", targetX, targetY, targetDeg);
+        telemetry.update();
+        return false;
     }
 
     private double limit(double power) {
