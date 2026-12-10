@@ -28,32 +28,25 @@ public class autoMode extends LinearOpMode{
 
     private AprilTagProcessor aprilTag;
 
-        @Override
-        public void runOpMode() {
-            initAprilTag();
-
-
-
+    @Override
+    public void runOpMode() {
+        aprilTag = AprilTagProcessor.easyCreateWithDefaults();
+        VisionPortal portal = new VisionPortal.Builder()
+                .setCamera(hardwareMap.get(WebcamName.class, "Webcam"))
+                .addProcessor(aprilTag)
+                .build();
+        try {
             telemetry.addLine("camera initialization");
             telemetry.update();
-
             waitForStart();
-
             while (opModeIsActive()) {
-
                 telemetryAprilTag();
-
                 telemetry.update();
-
             }
-
-
-
+        } finally {
+            portal.close();
         }
-        private void initAprilTag(){
-            aprilTag = AprilTagProcessor.easyCreateWithDefaults();
-            VisionPortal portal = new VisionPortal.Builder().setCamera(hardwareMap.get(WebcamName.class, "Webcam")).addProcessor(aprilTag).build();
-        }
+    }
 
         private void telemetryAprilTag(){
             List<AprilTagDetection> currentDetections = aprilTag.getDetections();
