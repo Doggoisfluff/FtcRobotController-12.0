@@ -15,7 +15,8 @@ public class teleOp extends OpMode {
     public boolean intakeToggle = false;
     public boolean intake2Toggle = false;
     private final ElapsedTime pulseTimer = new ElapsedTime();
-    private boolean pulsing;
+    private enum ShotPhase { IDLE, FIRING, LOADING }
+    private ShotPhase shotPhase = ShotPhase.IDLE;
     public boolean reverseAll = false;
 
     public double Force = 0.2;
@@ -36,16 +37,21 @@ public class teleOp extends OpMode {
         if (gamepad1.a && !prevGamepadA) {
             intakeToggle = !intakeToggle;
         }
-        if (pulsing && pulseTimer.milliseconds() >= hardwareHandler.FIRE_PULSE_MS) {
-            pulsing = false;
-        }
-        boolean firePressed = gamepad1.x;
-        if (firePressed && !prevGamePadX && !pulsing) {
-            pulseTimer.reset();
-            pulsing = true;
-        }
         if (gamepad1.y && !prevGamepadY) {
             reverseAll = !reverseAll;
+        }
+        boolean firePressed = gamepad1.x;
+        if (reverseAll) {
+            shotPhase = ShotPhase.IDLE;
+        } else if (shotPhase == ShotPhase.FIRING && pulseTimer.milliseconds() >= hardwareHandler.FIRE_PULSE_MS) {
+            shotPhase = ShotPhase.LOADING;
+            pulseTimer.reset();
+        } else if (shotPhase == ShotPhase.LOADING && pulseTimer.milliseconds() >= hardwareHandler.LOAD_PULSE_MS) {
+            shotPhase = ShotPhase.IDLE;
+        }
+        if (firePressed && !prevGamePadX && !reverseAll && shotPhase == ShotPhase.IDLE) {
+            shotPhase = ShotPhase.FIRING;
+            pulseTimer.reset();
         }
 
         prevGamepadA = gamepad1.a;
@@ -54,8 +60,9 @@ public class teleOp extends OpMode {
         prevGamepadY = gamepad1.y;
 
         HardwareHandler.intakesys(reverseAll ? -1.0 : (intakeToggle ? 1.0 : 0.0));
-        HardwareHandler.intake2sys(reverseAll ? -1.0 : (intake2Toggle ? 1.0 : 0.0));
-        HardwareHandler.firesys(pulsing ? 1.0 : 0.0);
+        HardwareHandler.firesys(shotPhase == ShotPhase.FIRING ? 1.0 : 0.0);
+        boolean feed = shotPhase == ShotPhase.LOADING || (shotPhase == ShotPhase.IDLE && intake2Toggle);
+        HardwareHandler.intake2sys(reverseAll ? -1.0 : (feed ? 1.0 : 0.0));
 
         double f = -gamepad1.left_stick_y * Force;
         double s = gamepad1.left_stick_x * Force;

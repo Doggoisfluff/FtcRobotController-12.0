@@ -7,6 +7,7 @@ import org.firstinspires.ftc.robotcore.external.Telemetry;
 
 public class hardwareHandler {
     static final int FIRE_PULSE_MS = 200;
+    static final int LOAD_PULSE_MS = 200;
 
     public DcMotor frw, flw, brw, blw; // Forward right, Forward left, Back right, Back left
     private DcMotor intake;

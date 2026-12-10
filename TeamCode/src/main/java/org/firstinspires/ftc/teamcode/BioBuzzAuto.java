@@ -48,6 +48,11 @@ public class BioBuzzAuto extends LinearOpMode {
             if (goTo(SCORE_X, SCORE_Y, SCORE_HEADING_DEG) && opModeIsActive()) {
                 robot.firesys(1.0);
                 sleep(hardwareHandler.FIRE_PULSE_MS);
+                robot.firesys(0);
+                if (opModeIsActive()) {
+                    robot.intake2sys(1.0);
+                    sleep(hardwareHandler.LOAD_PULSE_MS);
+                }
             }
         } finally {
             robot.stopAll();
