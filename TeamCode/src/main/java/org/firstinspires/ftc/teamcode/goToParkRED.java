@@ -19,26 +19,26 @@ public class goToParkRED extends LinearOpMode {
         robot = new hardwareHandler(hardwareMap, telemetry);
         odo = hardwareMap.get(GoBildaPinpointDriver.class, "pinpoint");
 
-        // MEASURE: forward pod's offset left of center, strafe pod's offset ahead of center
+
         odo.setOffsets(0.0, 0.0, DistanceUnit.INCH);
         odo.setEncoderResolution(GoBildaPinpointDriver.GoBildaOdometryPods.goBILDA_4_BAR_POD);
         odo.setEncoderDirections(GoBildaPinpointDriver.EncoderDirection.FORWARD,
                                  GoBildaPinpointDriver.EncoderDirection.FORWARD);
 
-        // STARTING POSITION (x, y, heading). Keep the robot still during init.
+
         odo.resetPosAndIMU();
         sleep(500);
         odo.setPosition(new Pose2D(DistanceUnit.INCH, -60, -12, AngleUnit.DEGREES, 0));
 
         waitForStart();
 
-        // THE ROUTE (placeholder coordinates)
-        goTo(-24, -36, -90);        // drive to the pickup spot
-        robot.intakesys(1.0);       // intake on (stays on until set to 0)
-        goTo(-24, -48, -90);        // drive forward while intaking
+
+        goTo(-24, -36, -90);
+        robot.intakesys(1.0);
+        goTo(-24, -48, -90);
         sleep(500);
-        robot.intakesys(0);         // intake off
-        goTo(-36, -12, 45);         // drive somewhere else
+        robot.intakesys(0);
+        goTo(-36, -12, 45);
     }
 
     /** Drives to a field position. Gives up after 4 seconds. */
